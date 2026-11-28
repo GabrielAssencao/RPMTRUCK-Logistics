@@ -12,13 +12,13 @@ export const IMPORTACAO_MAX_LINHAS = 1000
 const opcional = <T extends z.ZodTypeAny>(schema: T) => z.preprocess(v => v === '' || v === undefined ? null : v, schema.nullable())
 const placaOpcional = opcional(placaSchema)
 const renavamOpcional = opcional(
-  z.string({ invalid_type_error: 'Preencha o RENAVAM como texto, preservando os zeros iniciais.' })
+  z.string({ error: 'Preencha o RENAVAM como texto, preservando os zeros iniciais.' })
     .trim()
     .transform(normalizarRenavam)
     .pipe(z.string().length(11, 'Preencha o RENAVAM com 11 dígitos.').refine(renavamValido, 'RENAVAM inválido.')),
 )
-const documento = z.string({ invalid_type_error: 'Preencha o CPF como texto, preservando os zeros iniciais.' }).trim().transform(v => v.replace(/[.\s-]/g, '')).pipe(z.string().regex(/^\d{11}$/, 'Preencha o CPF como texto, com 11 dígitos.').refine(cpfValido, 'CPF inválido.'))
-const cnh = z.string({ invalid_type_error: 'Preencha a CNH como texto, preservando os zeros iniciais.' }).trim().regex(/^[\d.\s-]+$/).transform(v => v.replace(/\D/g, '')).pipe(z.string().regex(/^\d{9,11}$/, 'Preencha a CNH como texto, com 9 a 11 dígitos.'))
+const documento = z.string({ error: 'Preencha o CPF como texto, preservando os zeros iniciais.' }).trim().transform(v => v.replace(/[.\s-]/g, '')).pipe(z.string().regex(/^\d{11}$/, 'Preencha o CPF como texto, com 11 dígitos.').refine(cpfValido, 'CPF inválido.'))
+const cnh = z.string({ error: 'Preencha a CNH como texto, preservando os zeros iniciais.' }).trim().regex(/^[\d.\s-]+$/).transform(v => v.replace(/\D/g, '')).pipe(z.string().regex(/^\d{9,11}$/, 'Preencha a CNH como texto, com 9 a 11 dígitos.'))
 const data = z.preprocess(v => {
   if (v instanceof Date) return v.toISOString().slice(0, 10)
   if (typeof v === 'string' && /^\d{2}\/\d{2}\/\d{4}$/.test(v)) return v.split('/').reverse().join('-')
